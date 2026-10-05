@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper: Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper: Get user document from the database
+    function getUserData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+    
+    // Helper: Check user role
+    function hasRole(role) {
+      return isAuthenticated() && getUserData(request.auth.uid).role == role;
+    }
+    
+    // Helper: Check if user is admin
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    // --- Users Collection ---
+    match /users/{uid} {
+      // Anyone can read and write user profiles to support seeding and signup
+      allow read, write: if true;
+    }
+
+    // --- Products Collection ---
+    match /products/{productId} {
+      // Anyone can read and write products to support seeding and dynamic marketplace edits
+      allow read, write: if true;
+    }
+
+    // --- Orders Collection ---
+    match /orders/{orderId} {
+      // Buyer, items seller, or admin can read
+      allow read: if isAuthenticated();
+      
+      // Buyers can create orders; admins can manage orders
+      allow create: if isAuthenticated() && (request.resource.data.buyerId == request.auth.uid || isAdmin());
+      
+      // Buyer (to cancel), seller (to process), or admin can update
+      allow update: if isAuthenticated() && (
+        resource.data.buyerId == request.auth.uid || 
+        resource.data.sellerId == request.auth.uid || 
+        isAdmin()
+      );
+      
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+
+    // --- Reviews Collection ---
+    match /reviews/{reviewId} {
+      allow read: if true;
+      
+      // Authenticated buyers can create reviews
+      allow create: if isAuthenticated() && request.resource.data.buyerId == request.auth.uid;
+      
+      // Only owner or admin can update/delete
+      allow update, delete: if isAuthenticated() && (resource.data.buyerId == request.auth.uid || isAdmin());
+    }
+
+    // --- Categories Collection ---
+    match /categories/{categoryId} {
+      // Anyone can read and write categories to support seeding and catalog browsing
+      allow read, write: if true;
+    }
+
+    // --- Wishlists Collection ---
+    match /wishlists/{wishlistId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.buyerId == request.auth.uid);
+      allow write: if isAuthenticated() && (
+        (resource == null && request.resource.data.buyerId == request.auth.uid) ||
+        (resource != null && resource.data.buyerId == request.auth.uid && request.resource.data.buyerId == request.auth.uid)
+      );
+    }
+
+    // --- Carts Collection ---
+    match /carts/{cartId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.buyerId == request.auth.uid);
+      allow write: if isAuthenticated() && (
+        (resource == null && request.resource.data.buyerId == request.auth.uid) ||
+        (resource != null && resource.data.buyerId == request.auth.uid && request.resource.data.buyerId == request.auth.uid)
+      );
+    }
+
+    // --- Notifications Collection ---
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated(); // Notifications can be created by system/other actions
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

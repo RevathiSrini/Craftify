@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "user": {
+      "title": "User Profile",
+      "description": "User account information, including roles and profiles",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string", "enum": ["buyer", "seller", "admin"] },
+        "profilePic": { "type": "string" },
+        "bio": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "status": { "type": "string", "enum": ["approved", "pending", "rejected"] },
+        "address": { "type": "string" }
+      },
+      "required": ["uid", "email", "fullName", "role"]
+    },
+    "product": {
+      "title": "Craft Product",
+      "description": "Product listed on the marketplace",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "price": { "type": "number" },
+        "discount": { "type": "number" },
+        "stock": { "type": "number" },
+        "colors": { "type": "array" },
+        "sizes": { "type": "array" },
+        "materials": { "type": "array" },
+        "dimensions": { "type": "string" },
+        "customization": { "type": "boolean" },
+        "estimatedDelivery": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "averageRating": { "type": "number" },
+        "reviewsCount": { "type": "number" },
+        "tags": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string" },
+        "images": { "type": "array" }
+      },
+      "required": ["id", "title", "price", "sellerId", "category", "status"]
+    },
+    "order": {
+      "title": "Order",
+      "description": "A purchase transaction order",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "buyerName": { "type": "string" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "shipping": { "type": "number" },
+        "taxes": { "type": "number" },
+        "discount": { "type": "number" },
+        "total": { "type": "number" },
+        "shippingAddress": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "deliveryInstructions": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "processing", "shipped", "delivered", "cancelled"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "buyerId", "items", "total", "status", "createdAt"]
+    },
+    "review": {
+      "title": "Product Review",
+      "description": "A review written by a verified buyer for a product",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "productId": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "buyerName": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "image": { "type": "string" },
+        "helpfulVotes": { "type": "array" },
+        "helpfulCount": { "type": "number" },
+        "verifiedPurchase": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "productId", "buyerId", "rating", "comment", "createdAt"]
+    },
+    "category": {
+      "title": "Product Category",
+      "description": "A craft category used for classification",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "image": { "type": "string" },
+        "slug": { "type": "string" }
+      },
+      "required": ["id", "name", "slug"]
+    },
+    "wishlistItem": {
+      "title": "Wishlist Item",
+      "description": "A product saved to a buyer's wishlist",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "productId": { "type": "string" },
+        "title": { "type": "string" },
+        "price": { "type": "number" },
+        "image": { "type": "string" },
+        "addedAt": { "type": "string" }
+      },
+      "required": ["id", "buyerId", "productId"]
+    },
+    "cartItem": {
+      "title": "Cart Item",
+      "description": "A product added to a buyer's shopping cart",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "productId": { "type": "string" },
+        "title": { "type": "string" },
+        "price": { "type": "number" },
+        "image": { "type": "string" },
+        "quantity": { "type": "number" },
+        "addedAt": { "type": "string" }
+      },
+      "required": ["id", "buyerId", "productId", "quantity"]
+    },
+    "notification": {
+      "title": "Notification",
+      "description": "User notification about actions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "type": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "title", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "user",
+      "description": "User profiles collection"
+    },
+    "/products/{productId}": {
+      "schema": "product",
+      "description": "Handmade products collection"
+    },
+    "/orders/{orderId}": {
+      "schema": "order",
+      "description": "Purchase orders"
+    },
+    "/reviews/{reviewId}": {
+      "schema": "review",
+      "description": "Product reviews"
+    },
+    "/categories/{categoryId}": {
+      "schema": "category",
+      "description": "Product categories"
+    },
+    "/wishlists/{wishlistId}": {
+      "schema": "wishlistItem",
+      "description": "User wishlist items"
+    },
+    "/carts/{cartId}": {
+      "schema": "cartItem",
+      "description": "User cart items"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "notification",
+      "description": "User notifications"
+    }
+  }
+}

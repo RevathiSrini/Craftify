@@ -1,0 +1,6 @@
+{
+  "name": "Craftify",
+  "description": "An elegant online marketplace exclusively dedicated to handmade products, helping talented artisans tell their stories and sell their creations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
